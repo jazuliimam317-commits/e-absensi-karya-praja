@@ -93,8 +93,10 @@ let usernameValue='', pinValue='', petugasValue='', scanner=null, busy=false, la
 function showMsg(id, text, good){
   const el=document.getElementById(id); el.textContent=text;
   el.className='msg '+(good?'ok':'bad');
-}
-function login(){
+}const API_URL = '
+https://script.google.com/macros/s/AKfycbzHcBAnuWQKkpFDg0MRPn019gDyyU_Yue3vOqlUMT7rC_rDy4lraLXnCOObYSYX8Kek/exec;
+
+async function login(){
   const username = document.getElementById('username').value.trim();
   const pin = document.getElementById('pin').value.trim();
 
@@ -103,28 +105,37 @@ function login(){
     return;
   }
 
-  google.script.run
-    .withSuccessHandler(r=>{
-      if(r.ok){
-        usernameValue = username;
-        pinValue = pin;
-        petugasValue = r.nama;
+  try {
+    const response = await fetch(API_URL, {
+      method: 'POST',
+      headers: {'Content-Type': 'text/plain;charset=utf-8'},
+      body: JSON.stringify({
+        action: 'LOGIN',
+        username: username,
+        pin: pin
+      })
+    });
 
-        document.getElementById('loginCard').classList.add('hidden');
-        document.getElementById('app').classList.remove('hidden');
+    const r = await response.json();
 
-        updateStatus();
-        loadSummary();
+    if(r.ok){
+      usernameValue = username;
+      pinValue = pin;
+      petugasValue = r.nama;
 
-        showMsg('scanMsg','Selamat datang, '+petugasValue+'.',true);
-      } else {
-        showMsg('loginMsg',r.message,false);
-      }
-    })
-    .withFailureHandler(e=>{
-      showMsg('loginMsg',e.message || 'Gagal menghubungi server.',false);
-    })
-    .cekLoginPetugas(username,pin);
+      document.getElementById('loginCard').classList.add('hidden');
+      document.getElementById('app').classList.remove('hidden');
+
+      updateStatus();
+      loadSummary();
+
+      showMsg('scanMsg','Selamat datang, '+petugasValue+'.',true);
+    } else {
+      showMsg('loginMsg',r.message,false);
+    }
+  } catch(e) {
+    showMsg('loginMsg','Gagal menghubungi server: '+e.message,false);
+  }
 }
 function updateStatus(){
   const isStudent=document.getElementById('jenis').value==='S';
