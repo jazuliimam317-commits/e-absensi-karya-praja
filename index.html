@@ -1,124 +1,297 @@
-
-    <!DOCTYPE html>
+<!DOCTYPE html>
 <html>
 <head>
-  <base target="_top">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>E-Absensi SMAS Karya Praja</title>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
   <style>
-    *{box-sizing:border-box} body{margin:0;font-family:Arial,sans-serif;background:#f2f5f8;color:#172033}
-    .wrap{max-width:680px;margin:0 auto;padding:18px}
-    .head{background:#123b2b;color:white;padding:22px;border-radius:16px;margin-bottom:16px}
-    .head h1{font-size:22px;margin:0 0 6px}.head p{margin:0;color:#d7e8df;font-size:14px}
-    .card{background:white;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 2px 10px #0000000c}
-    label{display:block;font-weight:bold;font-size:14px;margin:10px 0 6px}
-    input,select,button{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px}
-    button{background:#176b45;color:white;border:0;font-weight:bold;margin-top:12px;cursor:pointer}
-    button.secondary{background:#334155} button:disabled{opacity:.5}
-    #reader{width:100%;max-width:460px;margin:12px auto;border-radius:10px;overflow:hidden}
-    .muted{font-size:13px;color:#64748b;line-height:1.5}
-    .msg{padding:12px;border-radius:9px;margin-top:12px;display:none;line-height:1.4}
-    .ok{display:block;background:#dcfce7;color:#166534}.bad{display:block;background:#fee2e2;color:#991b1b}
-    .hidden{display:none}.result{font-size:15px;line-height:1.7}
-    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-    table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:8px;border-bottom:1px solid #e2e8f0}
-    @media(max-width:420px){.wrap{padding:10px}.row{grid-template-columns:1fr}}
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      color: #172033;
+    }
+
+    .wrap {
+      max-width: 680px;
+      margin: auto;
+      padding: 18px;
+    }
+
+    .head {
+      background: #123c78;
+      color: white;
+      padding: 24px;
+      border-radius: 16px;
+      margin-bottom: 16px;
+      border-bottom: 5px solid #facc15;
+    }
+
+    .head h1 {
+      font-size: 22px;
+      margin: 0 0 7px;
+    }
+
+    .head p {
+      margin: 0;
+      color: #e0eaff;
+      font-size: 14px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 14px;
+      padding: 17px;
+      margin: 12px 0;
+      box-shadow: 0 2px 10px #0000000c;
+    }
+
+    h3 { color: #123c78; }
+
+    label {
+      display: block;
+      font-weight: bold;
+      font-size: 14px;
+      margin: 12px 0 6px;
+    }
+
+    input, select, button {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 16px;
+    }
+
+    button {
+      background: #123c78;
+      color: white;
+      border: 0;
+      font-weight: bold;
+      margin-top: 12px;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: #eab308;
+      color: #172033;
+    }
+
+    button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    #reader {
+      width: 100%;
+      max-width: 460px;
+      margin: 12px auto;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .muted {
+      font-size: 13px;
+      color: #64748b;
+      line-height: 1.5;
+    }
+
+    .msg {
+      padding: 12px;
+      border-radius: 9px;
+      margin-top: 12px;
+      display: none;
+      line-height: 1.4;
+    }
+
+    .ok {
+      display: block;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .bad {
+      display: block;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .hidden { display: none; }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    td, th {
+      text-align: left;
+      padding: 8px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    th {
+      background: #eaf1fb;
+      color: #123c78;
+    }
+
+    @media(max-width:420px) {
+      .wrap { padding: 10px; }
+      .row { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
+
 <body>
 <div class="wrap">
+
   <div class="head">
     <h1>E-ABSENSI SMAS KARYA PRAJA</h1>
     <p>Absensi siswa, guru, dan tenaga kependidikan melalui QR Code</p>
   </div>
 
- <div class="card" id="loginCard">
-  <h3>Masuk Petugas</h3>
+  <div class="card" id="loginCard">
+    <h3>Masuk Petugas</h3>
 
-  <label>Username Guru</label>
-  <input id="username" type="text"
-    placeholder="Masukkan username">
+    <label>Username Guru</label>
+    <input id="username" type="text" placeholder="Masukkan username" autocomplete="username">
 
-  <label>PIN Pribadi</label>
-  <input id="pin" type="password"
-    inputmode="numeric"
-    placeholder="Masukkan PIN">
+    <label>PIN Pribadi</label>
+    <input id="pin" type="password" inputmode="numeric" placeholder="Masukkan PIN" autocomplete="current-password">
 
-  <button onclick="login()">Masuk ke Aplikasi</button>
+    <button id="loginButton" onclick="login()">MASUK KE APLIKASI</button>
 
-  <div id="loginMsg" class="msg"></div>
+    <div id="loginMsg" class="msg"></div>
 
-  <p class="muted">
-    Gunakan username dan PIN yang telah diberikan oleh admin sekolah.
-  </p>
-</div>
+    <p class="muted">
+      Gunakan username dan PIN yang telah diberikan oleh admin sekolah.
+    </p>
+  </div>
 
   <div id="app" class="hidden">
+
     <div class="card">
       <div class="row">
-        <div><label>Jenis absensi</label>
+        <div>
+          <label>Jenis Absensi</label>
           <select id="jenis" onchange="updateStatus()">
             <option value="S">Siswa</option>
             <option value="T">Guru / Tenaga Kependidikan</option>
           </select>
         </div>
-        <div><label>Status</label>
+
+        <div>
+          <label>Status</label>
           <select id="status"></select>
         </div>
       </div>
-     <label>Scan QR Code</label>
 
-<button type="button" onclick="startScanner()">
-  AKTIFKAN KAMERA
-</button>
+      <label>Scan QR Code</label>
 
-<div id="reader"></div>
+      <button type="button" id="cameraButton" onclick="startScanner()">
+        AKTIFKAN KAMERA
+      </button>
+
+      <button type="button" class="secondary" onclick="hentikanScanner()">
+        MATIKAN KAMERA
+      </button>
+
+      <div id="reader"></div>
+
       <label for="qrFoto">Pilih Foto QR Code</label>
-<input type="file" id="qrFoto" accept="image/*">
-<button type="button" onclick="scanFotoQR()">Baca QR dari Foto</button>
-      <p class="muted">Arahkan kamera HP guru ke QR Code pada kartu. Izinkan akses kamera jika diminta. Gunakan alamat Web App yang berawalan https://.</p>
+      <input type="file" id="qrFoto" accept="image/*">
+
+      <button type="button" class="secondary" onclick="scanFotoQR()">
+        BACA QR DARI FOTO
+      </button>
+
+      <p class="muted">
+        Arahkan kamera HP guru ke QR Code pada kartu.
+        Pastikan izin kamera sudah diberikan pada browser.
+      </p>
+
       <div id="scanMsg" class="msg"></div>
-      <button class="secondary" onclick="loadSummary()">Perbarui daftar absensi hari ini</button>
+
+      <button class="secondary" onclick="loadSummary()">
+        PERBARUI DAFTAR ABSENSI HARI INI
+      </button>
     </div>
+
     <div class="card">
-      <h3>Catatan absensi hari ini</h3>
+      <h3>Catatan Absensi Hari Ini</h3>
       <div id="summary" class="muted">Belum dimuat.</div>
     </div>
-    <button class="secondary" onclick="logout()">Keluar</button>
-  </div>
-</div>
-<script>
-let usernameValue='', pinValue='', petugasValue='', scanner=null, busy=false, lastText='', lastAt=0;
-function showMsg(id, text, good){
-  const el=document.getElementById(id); el.textContent=text;
-  el.className='msg '+(good?'ok':'bad');
-}const API_URL = '
-https://script.google.com/macros/s/AKfycbzHcBAnuWQKkpFDg0MRPn019gDyyU_Yue3vOqlUMT7rC_rDy4lraLXnCOObYSYX8Kek/exec;
 
-async function login(){
+    <button onclick="logout()">KELUAR</button>
+  </div>
+
+</div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbzHcBAnuWQKkpFDg0MRPn019gDyyU_Yue3vOqlUMT7rC_rDy4lraLXnCOObYSYX8Kek/exec';
+
+let usernameValue = '';
+let pinValue = '';
+let petugasValue = '';
+let scanner = null;
+let busy = false;
+let lastText = '';
+let lastAt = 0;
+
+function showMsg(id, text, good) {
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.className = 'msg ' + (good ? 'ok' : 'bad');
+}
+
+async function apiRequest(payload) {
+  const response = await fetch(API_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'text/plain;charset=utf-8'
+    },
+    body: JSON.stringify(payload)
+  });
+
+  if (!response.ok) {
+    throw new Error('Server memberikan respons ' + response.status);
+  }
+
+  return await response.json();
+}
+
+// LOGIN PETUGAS
+async function login() {
   const username = document.getElementById('username').value.trim();
   const pin = document.getElementById('pin').value.trim();
+  const button = document.getElementById('loginButton');
 
-  if(!username || !pin){
-    showMsg('loginMsg','Masukkan username dan PIN.',false);
+  if (!username || !pin) {
+    showMsg('loginMsg', 'Masukkan username dan PIN.', false);
     return;
   }
 
+  button.disabled = true;
+  button.textContent = 'MEMERIKSA LOGIN...';
+
   try {
-    const response = await fetch(API_URL, {
-      method: 'POST',
-      headers: {'Content-Type': 'text/plain;charset=utf-8'},
-      body: JSON.stringify({
-        action: 'LOGIN',
-        username: username,
-        pin: pin
-      })
+    const r = await apiRequest({
+      action: 'LOGIN',
+      username: username,
+      pin: pin
     });
 
-    const r = await response.json();
-
-    if(r.ok){
+    if (r.ok) {
       usernameValue = username;
       pinValue = pin;
       petugasValue = r.nama;
@@ -127,59 +300,105 @@ async function login(){
       document.getElementById('app').classList.remove('hidden');
 
       updateStatus();
-      loadSummary();
+      showMsg('scanMsg', 'Selamat datang, ' + petugasValue + '.', true);
 
-      showMsg('scanMsg','Selamat datang, '+petugasValue+'.',true);
+      await loadSummary();
+
     } else {
-      showMsg('loginMsg',r.message,false);
+      showMsg('loginMsg', r.message || 'Login gagal.', false);
     }
-  } catch(e) {
-    showMsg('loginMsg','Gagal menghubungi server: '+e.message,false);
+
+  } catch (e) {
+    showMsg('loginMsg', 'Gagal menghubungi server: ' + e.message, false);
+
+  } finally {
+    button.disabled = false;
+    button.textContent = 'MASUK KE APLIKASI';
   }
 }
-function updateStatus(){
-  const isStudent=document.getElementById('jenis').value==='S';
-  const options=isStudent?['HADIR','TERLAMBAT','IZIN','SAKIT','ALPA']:['HADIR','TERLAMBAT','PULANG','IZIN','SAKIT','DINAS'];
-  document.getElementById('status').innerHTML=options.map(x=>'<option>'+x+'</option>').join('');
+
+// PILIH STATUS ABSENSI
+function updateStatus() {
+  const isStudent = document.getElementById('jenis').value === 'S';
+
+  const options = isStudent
+    ? ['HADIR', 'TERLAMBAT', 'IZIN', 'SAKIT', 'ALPA']
+    : ['HADIR', 'TERLAMBAT', 'PULANG', 'IZIN', 'SAKIT', 'DINAS'];
+
+  document.getElementById('status').innerHTML =
+    options.map(x => '<option value="' + x + '">' + x + '</option>').join('');
 }
-function startScanner() {
+
+// MENGAKTIFKAN KAMERA
+async function startScanner() {
+  if (scanner) {
+    await hentikanScanner();
+  }
+
   const reader = document.getElementById('reader');
   reader.innerHTML = '';
 
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    showMsg('scanMsg', 'Browser tidak menyediakan akses kamera.', false);
+  if (!window.Html5Qrcode) {
+    showMsg('scanMsg', 'Library pembaca QR belum tersedia.', false);
     return;
   }
 
-  navigator.mediaDevices.getUserMedia({
-    video: { facingMode: 'environment' }
-  })
-  .then(stream => {
-    stream.getTracks().forEach(track => track.stop());
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    showMsg('scanMsg', 'Browser tidak menyediakan akses kamera. Pastikan halaman dibuka melalui HTTPS.', false);
+    return;
+  }
 
-    showMsg('scanMsg', 'Tes kamera berhasil. Kamera dapat diakses.', true);
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'environment' }
+    });
+
+    stream.getTracks().forEach(track => track.stop());
 
     scanner = new Html5Qrcode('reader');
 
-    scanner.start(
+    await scanner.start(
       { facingMode: 'environment' },
-      { fps: 10, qrbox: { width: 240, height: 240 } },
+      {
+        fps: 10,
+        qrbox: { width: 240, height: 240 }
+      },
       onScan,
       () => {}
-    ).catch(error => {
-      showMsg('scanMsg', 'Tes berhasil, tetapi pemindai gagal: ' + error, false);
-    });
-  })
-  .catch(error => {
+    );
+
+    showMsg('scanMsg', 'Kamera aktif. Silakan arahkan ke QR Code.', true);
+
+  } catch (error) {
+    scanner = null;
     showMsg(
       'scanMsg',
-      'Tes kamera gagal. Nama kesalahan: ' + error.name +
-      '. Keterangan: ' + error.message,
+      'Kamera gagal diaktifkan: ' + error.message,
       false
     );
-  });
+  }
 }
-function scanFotoQR() {
+
+// MEMATIKAN KAMERA
+async function hentikanScanner() {
+  if (scanner) {
+    try {
+      if (scanner.isScanning) {
+        await scanner.stop();
+      }
+      await scanner.clear();
+    } catch (e) {
+      // Mengabaikan jika kamera sudah berhenti
+    }
+
+    scanner = null;
+  }
+
+  document.getElementById('reader').innerHTML = '';
+}
+
+// MEMBACA QR DARI FOTO
+async function scanFotoQR() {
   const file = document.getElementById('qrFoto').files[0];
 
   if (!file) {
@@ -194,60 +413,145 @@ function scanFotoQR() {
 
   const pembaca = new Html5Qrcode('reader');
 
-  pembaca.scanFile(file, true)
-    .then(decodedText => {
-      onScan(decodedText);
-    })
-    .catch(error => {
-      showMsg('scanMsg', 'QR Code tidak terbaca. Coba foto yang lebih jelas.', false);
-    })
-    .finally(() => {
-      pembaca.clear().catch(() => {});
-    });
-}function onScan(decodedText){
-  const now=Date.now();
-  if(busy || (decodedText===lastText && now-lastAt<4000)) return;
-  busy=true;lastText=decodedText;lastAt=now;
-  const expected=document.getElementById('jenis').value;
-  if(!(expected==='S' && decodedText.startsWith('S:')) && !(expected==='T' && decodedText.startsWith('T:'))){
-    showMsg('scanMsg','QR bukan untuk jenis absensi yang dipilih. Ubah pilihan jenis absensi.',false);busy=false;return;
+  try {
+    const decodedText = await pembaca.scanFile(file, true);
+    onScan(decodedText);
+  } catch (error) {
+    showMsg('scanMsg', 'QR Code tidak terbaca. Coba foto yang lebih jelas.', false);
+  } finally {
+    try {
+      await pembaca.clear();
+    } catch (e) {}
   }
-  const status=document.getElementById('status').value;
-  google.script.run.withSuccessHandler(r=>{
-    if(r.ok){
-      showMsg('scanMsg',r.message+' '+r.nama+' — '+r.kelompok+' — '+r.status+' — '+r.jam,true);
-      loadSummary();
-    } else showMsg('scanMsg',r.message,false);
-    busy=false;
-  }).withFailureHandler(e=>{showMsg('scanMsg',e.message||'Gagal menyimpan absensi.',false);busy=false;})
-    .processScan(usernameValue,pinValue,decodedText,status);
 }
-function loadSummary(){
-  google.script.run.withSuccessHandler(r=>{
-    if(!r.ok){document.getElementById('summary').textContent=r.message;return;}
-    if(!r.rows.length){document.getElementById('summary').textContent='Belum ada absensi hari ini.';return;}
-    let html='<table><tr><th>Jam</th><th>Nama</th><th>Jenis</th><th>Status</th></tr>';
-    r.rows.forEach(x=>html+='<tr><td>'+x.jam+'</td><td>'+escapeHtml(x.nama)+'</td><td>'+x.jenis+'</td><td>'+x.status+'</td></tr>');
-    html+='</table>';document.getElementById('summary').innerHTML=html;
-  }).getDailySummary(usernameValue,pinValue);
-}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function logout(){
-  if(scanner){
-    scanner.stop().then(()=>{
-      scanner.clear();
-      scanner=null;
-    }).catch(()=>{
-      scanner=null;
-    });
+
+// MEMPROSES HASIL SCAN
+async function onScan(decodedText) {
+  const now = Date.now();
+
+  if (busy || (decodedText === lastText && now - lastAt < 4000)) {
+    return;
   }
 
-  usernameValue='';
-  pinValue='';
-  petugasValue='';
+  busy = true;
+  lastText = decodedText;
+  lastAt = now;
 
-  document.getElementById('username').value='';
-  document.getElementById('pin').value='';
+  const expected = document.getElementById('jenis').value;
+
+  if (
+    !(expected === 'S' && decodedText.startsWith('S:')) &&
+    !(expected === 'T' && decodedText.startsWith('T:'))
+  ) {
+    showMsg(
+      'scanMsg',
+      'QR bukan untuk jenis absensi yang dipilih. Ubah pilihan jenis absensi.',
+      false
+    );
+    busy = false;
+    return;
+  }
+
+  const status = document.getElementById('status').value;
+
+  try {
+    const r = await apiRequest({
+      action: 'SCAN',
+      username: usernameValue,
+      pin: pinValue,
+      qrText: decodedText,
+      status: status
+    });
+
+    if (r.ok) {
+      showMsg(
+        'scanMsg',
+        r.message + ' ' + r.nama + ' — ' +
+        r.kelompok + ' — ' + r.status + ' — ' + r.jam,
+        true
+      );
+
+      await loadSummary();
+
+    } else {
+      showMsg('scanMsg', r.message, false);
+    }
+
+  } catch (e) {
+    showMsg('scanMsg', 'Gagal menyimpan absensi: ' + e.message, false);
+
+  } finally {
+    busy = false;
+  }
+}
+
+// MEMUAT REKAP HARIAN
+async function loadSummary() {
+  const area = document.getElementById('summary');
+  area.textContent = 'Memuat data absensi...';
+
+  try {
+    const r = await apiRequest({
+      action: 'SUMMARY',
+      username: usernameValue,
+      pin: pinValue
+    });
+
+    if (!r.ok) {
+      area.textContent = r.message || 'Gagal memuat rekap.';
+      return;
+    }
+
+    if (!r.rows || !r.rows.length) {
+      area.textContent = 'Belum ada absensi hari ini.';
+      return;
+    }
+
+    let html = '<table><tr><th>Jam</th><th>Nama</th><th>Jenis</th><th>Status</th></tr>';
+
+    r.rows.forEach(x => {
+      html += '<tr>' +
+        '<td>' + escapeHtml(x.jam) + '</td>' +
+        '<td>' + escapeHtml(x.nama) + '</td>' +
+        '<td>' + escapeHtml(x.jenis) + '</td>' +
+        '<td>' + escapeHtml(x.status) + '</td>' +
+        '</tr>';
+    });
+
+    html += '</table>';
+    area.innerHTML = html;
+
+  } catch (e) {
+    area.textContent = 'Gagal memuat rekap: ' + e.message;
+  }
+}
+
+// MENGAMANKAN TEKS TABEL
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[c]));
+}
+
+// KELUAR APLIKASI
+async function logout() {
+  await hentikanScanner();
+
+  usernameValue = '';
+  pinValue = '';
+  petugasValue = '';
+  busy = false;
+  lastText = '';
+  lastAt = 0;
+
+  document.getElementById('username').value = '';
+  document.getElementById('pin').value = '';
+  document.getElementById('summary').textContent = 'Belum dimuat.';
+  document.getElementById('qrFoto').value = '';
 
   document.getElementById('app').classList.add('hidden');
   document.getElementById('loginCard').classList.remove('hidden');
@@ -255,5 +559,3 @@ function logout(){
 </script>
 </body>
 </html>
-
-  
