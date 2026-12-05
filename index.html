@@ -16,6 +16,7 @@ button{width:100%;padding:14px;margin-top:12px;background:#174a85;color:white;bo
 </style>
 </head>
 <body>
+
 <div class="card">
 <h2>E-ABSENSI<br>SMAS KARYA PRAJA</h2>
 <h3 id="judul">KAMERA</h3>
@@ -26,78 +27,135 @@ button{width:100%;padding:14px;margin-top:12px;background:#174a85;color:white;bo
 </div>
 
 <script>
-const mode=new URLSearchParams(location.search).get("mode");
-const video=document.getElementById("video");
-let stream=null,scanner=null,terkirim=false;
+const mode = new URLSearchParams(location.search).get("mode");
+const video = document.getElementById("video");
+
+let stream = null;
+let scanner = null;
+let terkirim = false;
 
 function pesan(t){
- document.getElementById("pesan").innerText=t;
+  document.getElementById("pesan").innerText = t;
+}
+
+function hentikanKamera(){
+  if(stream){
+    stream.getTracks().forEach(track => track.stop());
+    stream = null;
+  }
+}
+
+async function tutupScanner(){
+  if(scanner){
+    try{
+      await scanner.stop();
+    }catch(e){}
+    try{
+      scanner.clear();
+    }catch(e){}
+    scanner = null;
+  }
+}
+
+async function kirimKeAplikasi(data){
+  if(terkirim) return;
+  terkirim = true;
+
+  pesan("Mengirim hasil ke aplikasi E-Absensi...");
+
+  await tutupScanner();
+  hentikanKamera();
+
+  if(!window.opener){
+    pesan("Aplikasi utama tidak ditemukan. Buka kamera dari E-Absensi.");
+    terkirim = false;
+    return;
+  }
+
+  window.opener.postMessage(data, "*");
+
+  pesan("Berhasil dikirim. Kamera menutup otomatis...");
+
+  setTimeout(function(){
+    window.close();
+  }, 700);
 }
 
 async function mulai(){
- try{
-  if(!mode) throw new Error("Mode kamera tidak ditemukan.");
+  try{
+    if(!mode) throw new Error("Mode kamera tidak ditemukan.");
 
-  if(mode==="selfie"){
-   document.getElementById("judul").innerText="FOTO SELFIE PETUGAS";
-   stream=await navigator.mediaDevices.getUserMedia({
-    video:{facingMode:"user"},audio:false
-   });
-   video.srcObject=stream;
-   video.style.display="block";
-   document.getElementById("ambil").style.display="block";
-   pesan("Arahkan kamera ke wajah, lalu ambil selfie.");
-  }else{
-   document.getElementById("judul").innerText=
-    mode==="ruang"?"SCAN QR RUANG PIKET":"SCAN QR PESERTA";
-   scanner=new Html5Qrcode("reader");
-   await scanner.start(
-    {facingMode:"environment"},
-    {fps:10,qrbox:{width:250,height:250}},
-    hasil=>kirimQR(hasil),
-    ()=>{}
-   );
-   pesan("Arahkan kamera ke QR Code.");
+    if(mode === "selfie"){
+      document.getElementById("judul").innerText = "FOTO SELFIE PETUGAS";
+
+      stream = await navigator.mediaDevices.getUserMedia({
+        video:{facingMode:"user"},
+        audio:false
+      });
+
+      video.srcObject = stream;
+      video.style.display = "block";
+      document.getElementById("ambil").style.display = "block";
+
+      pesan("Arahkan kamera ke wajah, lalu ambil selfie.");
+
+    }else{
+      document.getElementById("judul").innerText =
+        mode === "ruang" ? "SCAN QR RUANG PIKET" : "SCAN QR PESERTA";
+
+      scanner = new Html5Qrcode("reader");
+
+      await scanner.start(
+        {facingMode:"environment"},
+        {fps:10, qrbox:{width:250,height:250}},
+        hasil => kirimQR(hasil),
+        () => {}
+      );
+
+      pesan("Arahkan kamera ke QR Code.");
+    }
+
+  }catch(e){
+    pesan("Kamera gagal dibuka: " + e.message);
   }
- }catch(e){
-  pesan("Kamera gagal dibuka: "+e.message);
- }
 }
 
 async function kirimQR(hasil){
- if(terkirim)return;
- terkirim=true;
- pesan("QR terbaca. Mengirim hasil...");
- try{if(scanner)await scanner.stop();}catch(e){}
- window.opener.postMessage({
-  aplikasi:"ABSENSI_KP",
-  mode:mode,
-  hasil:hasil
- },"*");
- pesan("QR terkirim. Kembali ke halaman E-Absensi.");
+  if(terkirim) return;
+
+  await kirimKeAplikasi({
+    aplikasi:"ABSENSI_KP",
+    mode:mode,
+    hasil:hasil
+  });
 }
 
-function ambilFoto(){
- if(terkirim)return;
- if(!video.videoWidth){pesan("Kamera belum siap.");return;}
- const canvas=document.createElement("canvas");
- canvas.width=video.videoWidth;
- canvas.height=video.videoHeight;
- canvas.getContext("2d").drawImage(video,0,0);
- const data=canvas.toDataURL("image/jpeg",0.75);
- const foto=data.split(",")[1];
- terkirim=true;
- pesan("Mengirim selfie...");
- window.opener.postMessage({
-  aplikasi:"ABSENSI_KP",
-  mode:"selfie",
-  foto:foto
- },"*");
- if(stream)stream.getTracks().forEach(t=>t.stop());
- pesan("Selfie terkirim. Kembali ke E-Absensi.");
+async function ambilFoto(){
+  if(terkirim) return;
+
+  if(!video.videoWidth){
+    pesan("Kamera belum siap.");
+    return;
+  }
+
+  const canvas = document.createElement("canvas");
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+
+  canvas.getContext("2d").drawImage(video,0,0);
+
+  const data = canvas.toDataURL("image/jpeg",0.75);
+  const foto = data.split(",")[1];
+
+  await kirimKeAplikasi({
+    aplikasi:"ABSENSI_KP",
+    mode:"selfie",
+    foto:foto
+  });
 }
 
 mulai();
 </script>
+
 </body>
 </html>
